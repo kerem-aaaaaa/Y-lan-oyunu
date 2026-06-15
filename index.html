@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benim Yılan Oyunum</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #222;
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+        canvas {
+            background: black;
+            border: 4px solid #4CAF50;
+            display: block;
+            margin: 10px auto;
+        }
+        /* Büyük Mobil Butonları */
+        .butonlar {
+            display: grid;
+            grid-template-columns: repeat(3, 60px);
+            grid-template-rows: repeat(3, 60px);
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        .yon-btn {
+            background: #4CAF50;
+            color: white;
+            font-size: 20px;
+            border: none;
+            border-radius: 10px;
+        }
+        #yukari { grid-column: 2; grid-row: 1; }
+        #sol { grid-column: 1; grid-row: 2; }
+        #sag { grid-column: 3; grid-row: 2; }
+        #asagi { grid-column: 2; grid-row: 3; }
+    </style>
+</head>
+<body>
+
+    <h2>Skor: <span id="skorTablosu">0</span></h2>
+    <canvas id="oyunAlani" width="300" height="300"></canvas>
+
+    <!-- Telefon butonları -->
+    <div class="butonlar">
+        <button class="yon-btn" id="yukari" onclick="yonDegistir('UST')">▲</button>
+        <button class="yon-btn" id="sol" onclick="yonDegistir('SOL')">◀</button>
+        <button class="yon-btn" id="sag" onclick="yonDegistir('SAG')">▶</button>
+        <button class="yon-btn" id="asagi" onclick="yonDegistir('ALT')">▼</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("oyunAlani");
+        const ctx = canvas.getContext("2d");
+
+        // TEMEL DEĞİŞKENLER
+        let yilanX = 150; // Yılanın başlangıç yeri (X ekseni)
+        let yilanY = 150; // Yılanın başlangıç yeri (Y ekseni)
+        let hareketX = 0; // Sağa-sola hareket hızı
+        let hareketY = 0; // Yukarı-aşağı hareket hızı
+
+        let yemX = 60;  // Yemin yeri
+        let yemY = 60;
+        let skor = 0;
+
+        // OYUN DÖNGÜSÜ (Oyunun sürekli yenilenmesini sağlar)
+        setInterval(oyunuBaslat, 150); 
+
+        function oyunuBaslat() {
+            // 1. Yılanı hareket ettir
+            yilanX = yilanX + hareketX;
+            yilanY = yilanY + hareketY;
+
+            // 2. Duvarlara çarptı mı kontrol et (Eğer çarparsa oyun sıfırlanır)
+            if (yilanX < 0 || yilanX >= 300 || yilanY < 0 || yilanY >= 300) {
+                alert("Oyun Bitti! Skorun: " + skor);
+                yilanX = 150; yilanY = 150; hareketX = 0; hareketY = 0; skor = 0;
+                document.getElementById("skorTablosu").innerText = skor;
+            }
+
+            // 3. Ekranı temizle
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, 300, 300);
+
+            // 4. Yemi çiz (Kırmızı kare)
+            ctx.fillStyle = "red";
+            ctx.fillRect(yemX, yemY, 15, 15);
+
+            // 5. Yılanı çiz (Yeşil kare)
+            ctx.fillStyle = "#4CAF50";
+            ctx.fillRect(yilanX, yilanY, 15, 15);
+
+            // 6. Yılan yemi yedi mi?
+            if (yilanX === yemX && yilanY === yemY) {
+                skor = skor + 10;
+                document.getElementById("skorTablosu").innerText = skor;
+                // Rastgele yeni yem yeri belirle
+                yemX = Math.floor(Math.random() * 20) * 15;
+                yemY = Math.floor(Math.random() * 20) * 15;
+            }
+        }
+
+        // YÖN DEĞİŞTİRME FONKSİYONU
+        function yonDegistir(yon) {
+            if (yon === "UST")  { hareketX = 0;  hareketY = -15; }
+            if (yon === "ALT")  { hareketX = 0;  hareketY = 15;  }
+            if (yon === "SOL")  { hareketX = -15; hareketY = 0;   }
+            if (yon === "SAG")  { hareketX = 15;  hareketY = 0;   }
+        }
+    </script>
+
+</body>
+</html>
